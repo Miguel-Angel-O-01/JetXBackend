@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Elementos de la solución/">
+    <File Path="Dockerfile" />
+  </Folder>
   <Project Path="JetX.Application/JetX.Application.csproj" />
   <Project Path="JetX.BackOffice/JetX.BackOffice.csproj" Id="69018341-3860-46ab-93fd-e215d1debacf" />
   <Project Path="JetX.Domain/JetX.Domain.csproj" />
