@@ -2,6 +2,7 @@ using JetX.Infrastructure.Services;
 using JetX.Application.Interfaces;
 using JetX.Infrastructure.Repositories;
 using JetX.BackOffice.Components;
+using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,22 @@ builder.Services.AddRazorComponents()
 // Inyección de dependencias para el BackOffice
 builder.Services.AddScoped<IJetRepository, SupabaseJetRepository>();
 builder.Services.AddScoped<IRouteRepository, SupabaseRouteRepository>();
-// Cliente HTTP para OpenSky
+
+// Configuración de tipos MIME para modelos 3D en wwwroot
+var provider = new FileExtensionContentTypeProvider();
+provider.Mappings[".glb"] = "model/gltf-binary";
+provider.Mappings[".gltf"] = "model/gltf+json";
+
+//Supabase services for flight operations and clients
+builder.Services.AddScoped<IOperationsRepository, SupabaseOperationsRepository>();
+
+// Dependency injection for the BackOffice authentication service
+builder.Services.AddScoped<JetX.BackOffice.Services.BackOfficeAuthService>();
+
+//app.UseStaticFiles(new StaticFileOptions
+//{
+//    ContentTypeProvider = provider
+//});
 builder.Services.AddHttpClient<OpenSkyTrafficService>();
 
 var app = builder.Build();

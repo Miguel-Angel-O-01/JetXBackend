@@ -1,0 +1,106 @@
+﻿@page "/login"
+@rendermode InteractiveServer
+@using JetX.BackOffice.Services
+@inject BackOfficeAuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>JetX | Acceso Centro de Mando</PageTitle>
+
+<div class="d-flex align-items-center justify-content-center min-vh-100 p-3" style="background-color: #000000; color: #f8fafc;">
+    <div class="p-4 p-md-5 rounded-4 shadow-lg" style="width: 100%; max-width: 420px; background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
+
+        <!-- Logo y Encabezado -->
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-3 p-3 mb-3"
+                 style="background-color: #202024; border: 1px solid rgba(0, 210, 255, 0.25);">
+                <i class="bi bi-airplane-fill fs-3" style="color: #00d2ff;"></i>
+            </div>
+            <h3 class="fw-bold text-white mb-1 tracking-wider">JET<span style="color: #00d2ff;">X</span></h3>
+            <p class="text-white-50 small mb-0">Flight Operations Center • Acceso Administrativo</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert py-2 px-3 small mb-3 border-0"
+                 style="background-color: rgba(239, 68, 68, 0.15); color: #fca5a5;">
+                <i class="bi bi-shield-exclamation me-1"></i> @errorMessage
+            </div>
+        }
+
+        <EditForm Model="loginModel" OnValidSubmit="HandleLoginAsync" FormName="BackOfficeLogin">
+            <div class="mb-3">
+                <label class="form-label text-white-50 small text-uppercase fw-semibold" style="font-size: 11px;">Correo Corporativo</label>
+                <input type="email" class="form-control text-white"
+                       placeholder="operaciones@jetx.com"
+                       @bind="loginModel.Email"
+                       style="background-color: #0a0a0c; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 10px 14px;" />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label text-white-50 small text-uppercase fw-semibold" style="font-size: 11px;">Contraseña</label>
+                <input type="password" class="form-control text-white"
+                       placeholder="••••••••••••"
+                       @bind="loginModel.Password"
+                       style="background-color: #0a0a0c; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 10px 14px;" />
+            </div>
+
+            <button type="submit" class="btn w-100 fw-bold py-2"
+                    disabled="@isLoading"
+                    style="background-color: #00d2ff; color: #000000; border-radius: 8px;">
+                @if (isLoading)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Autenticando...</span>
+                }
+                else
+                {
+                    <span>Iniciar Sesión en FOC</span>
+                }
+            </button>
+        </EditForm>
+
+        <div class="text-center mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.06);">
+            <small class="text-white-50" style="font-size: 11px;">
+                Acceso restringido a personal autorizado de JetX Operations
+            </small>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginInput loginModel = new();
+    private string? errorMessage;
+    private bool isLoading = false;
+
+    protected override void OnInitialized()
+    {
+        if (AuthService.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private async Task HandleLoginAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        var (success, error) = await AuthService.LoginAsync(loginModel.Email, loginModel.Password);
+        if (success)
+        {
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = error;
+        }
+
+        isLoading = false;
+    }
+
+    private class LoginInput
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

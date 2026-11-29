@@ -1,0 +1,168 @@
+﻿@page "/ventas"
+@rendermode InteractiveServer
+@using JetX.Infrastructure.Models
+@using JetX.Infrastructure.Repositories
+@inject IOperationsRepository OperationsRepo
+
+<PageTitle>Ventas y Operaciones | JetX BackOffice</PageTitle>
+
+<div class="container-fluid p-0 text-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1 text-white">Ventas y Reservas Ejecutivas</h3>
+            <p class="text-white-50 small mb-0">Órdenes de vuelo generadas desde la aplicación móvil</p>
+        </div>
+        <button class="btn btn-sm px-3 py-2 text-white"
+                style="background-color: #161618; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;"
+                @onclick="CargarDatos">
+            <i class="bi bi-arrow-clockwise me-1 text-info"></i> Actualizar
+        </button>
+    </div>
+
+    <!-- Tarjetas Resumen de Ventas en Gris Carbón (#161618) -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Total Reservas</span>
+                    <div class="rounded-2 p-2" style="background-color: #202024; color: #ffffff;">
+                        <i class="bi bi-receipt fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-white mb-0">@ventas.Count</h2>
+                <small class="text-white-50" style="font-size: 11px;">Solicitudes registradas en el sistema</small>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Vuelos Confirmados</span>
+                    <div class="rounded-2 p-2" style="background-color: #202024; color: #22c55e;">
+                        <i class="bi bi-check2-circle fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold mb-0" style="color: #22c55e;">@ventas.Count(v => v.Estado == "Confirmado" || v.Estado == "En Vuelo")</h2>
+                <small class="text-white-50" style="font-size: 11px;">Operaciones autorizadas para despacho</small>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="p-3 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Ingresos Estimados (USD)</span>
+                    <div class="rounded-2 p-2" style="background-color: #202024; color: #00d2ff;">
+                        <i class="bi bi-currency-dollar fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold mb-0" style="color: #00d2ff;">$@ventas.Sum(v => v.MontoTotalUsd ?? 14500m).ToString("N2")</h2>
+                <small class="text-white-50" style="font-size: 11px;">Facturación acumulada de vuelos</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Operaciones -->
+    <div class="p-4 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
+        @if (cargando)
+        {
+            <div class="py-5 text-center text-info">
+                <div class="spinner-border spinner-border-sm me-2"></div> Cargando operaciones de venta...
+            </div>
+        }
+        else if (!ventas.Any())
+        {
+            <div class="py-4 text-center text-white-50">Aún no se han registrado compras de vuelos desde la app.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0"
+                       style="--bs-table-bg: transparent; color: #cbd5e1;">
+                    <thead>
+                        <tr class="text-white-50 border-bottom" style="border-color: rgba(255,255,255,0.08) !important; font-size: 12px;">
+                            <th>REF.</th>
+                            <th>CLIENTE</th>
+                            <th>RUTA (ICAO)</th>
+                            <th>AERONAVE</th>
+                            <th>PAX</th>
+                            <th>FECHA VUELO</th>
+                            <th>TOTAL USD</th>
+                            <th>ESTADO</th>
+                            <th class="text-end">OPERACIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in ventas)
+                        {
+                            var cliente = perfilesPorId.GetValueOrDefault(v.UsuarioId);
+                            <tr class="border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+                                <td class="font-monospace text-info fw-bold">#@v.Id.ToString()[..6].ToUpper()</td>
+                                <td>
+                                    <div class="fw-semibold text-white">@(cliente != null ? $"{cliente.FirstName} {cliente.LastName}" : "Cliente App")</div>
+                                    <div class="small text-white-50">@(cliente?.Email ?? v.UsuarioId.ToString())</div>
+                                </td>
+                                <td class="fw-bold text-white">
+                                    @v.OrigenCodigo <i class="bi bi-arrow-right text-info mx-1"></i> @v.DestinoCodigo
+                                </td>
+                                <td class="text-white-50">@(string.IsNullOrWhiteSpace(v.AeronaveModelo) ? "Jet Ejecutivo" : v.AeronaveModelo)</td>
+                                <td class="text-white-50">@v.Pasajeros pax</td>
+                                <td class="small text-white-50">@v.FechaSolicitada.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="fw-bold text-success">$@((v.MontoTotalUsd ?? 14500m).ToString("N2"))</td>
+                                <td>
+                                    <span class="badge px-3 py-1 rounded-pill" style="@ObtenerEstiloEstado(v.Estado)">
+                                        @v.Estado
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn" title="Despachar Vuelo"
+                                                style="background-color: #202024; color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);"
+                                                @onclick='() => CambiarEstado(v.Id, "En Vuelo")'>
+                                            <i class="bi bi-airplane-engines"></i>
+                                        </button>
+                                        <button class="btn" title="Cancelar"
+                                                style="background-color: #202024; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);"
+                                                @onclick='() => CambiarEstado(v.Id, "Cancelado")'>
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<FlightRequestModel> ventas = new();
+    private Dictionary<Guid, ProfileModel> perfilesPorId = new();
+    private bool cargando = true;
+
+    protected override async Task OnInitializedAsync() => await CargarDatos();
+
+    private async Task CargarDatos()
+    {
+        cargando = true;
+        var perfiles = await OperationsRepo.ObtenerClientesAsync();
+        perfilesPorId = perfiles.ToDictionary(p => p.Id, p => p);
+        ventas = await OperationsRepo.ObtenerVentasAsync();
+        cargando = false;
+    }
+
+    private async Task CambiarEstado(Guid id, string estado)
+    {
+        await OperationsRepo.ActualizarEstadoVentaAsync(id, estado);
+        await CargarDatos();
+    }
+
+    private string ObtenerEstiloEstado(string estado) => estado switch
+    {
+        "Confirmado" => "background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);",
+        "En Vuelo" => "background: rgba(0, 210, 255, 0.15); color: #00d2ff; border: 1px solid rgba(0, 210, 255, 0.3);",
+        "Cancelado" => "background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);",
+        _ => "background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);"
+    };
+}
