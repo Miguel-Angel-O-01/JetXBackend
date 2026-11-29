@@ -1,0 +1,105 @@
+﻿@page "/clientes"
+@rendermode InteractiveServer
+@using JetX.Infrastructure.Models
+@using JetX.Infrastructure.Repositories
+@inject IOperationsRepository OperationsRepo
+
+<PageTitle>Clientes | JetX BackOffice</PageTitle>
+
+<div class="container-fluid p-0 text-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1 text-white">Clientes Registrados</h3>
+            <p class="text-white-50 small mb-0">Pasajeros registrados desde la aplicación móvil JetX (Supabase)</p>
+        </div>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm text-white"
+                   placeholder="Buscar por nombre, correo o pasaporte..."
+                   @bind="filtro" @bind:event="oninput"
+                   style="width: 280px; background-color: #161618; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;" />
+            <button class="btn btn-sm px-3 py-2 text-white"
+                    style="background-color: #161618; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;"
+                    @onclick="CargarDatos">
+                <i class="bi bi-arrow-clockwise me-1 text-info"></i> Actualizar
+            </button>
+        </div>
+    </div>
+
+    <div class="p-4 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
+        @if (cargando)
+        {
+            <div class="py-5 text-center text-info">
+                <div class="spinner-border spinner-border-sm me-2"></div> Sincronizando clientes con Supabase...
+            </div>
+        }
+        else if (!ClientesFiltrados.Any())
+        {
+            <div class="py-4 text-center text-white-50">No hay clientes registrados que coincidan con la búsqueda.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0"
+                       style="--bs-table-bg: transparent; color: #cbd5e1;">
+                    <thead>
+                        <tr class="text-white-50 border-bottom" style="border-color: rgba(255,255,255,0.08) !important; font-size: 12px;">
+                            <th>CLIENTE</th>
+                            <th>CORREO ELECTRÓNICO</th>
+                            <th>TELÉFONO</th>
+                            <th>UBICACIÓN</th>
+                            <th>PASAPORTE</th>
+                            <th>REGISTRO</th>
+                            <th class="text-end">ROL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in ClientesFiltrados)
+                        {
+                            <tr class="border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+                                <td class="fw-bold text-white">@c.FirstName @c.LastName</td>
+                                <td class="text-info">@c.Email</td>
+                                <td class="text-white-50">@(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "—" : c.PhoneNumber)</td>
+                                <td class="text-white-50">@c.City, @c.Country</td>
+                                <td>
+                                    <span class="badge px-2 py-1 font-monospace"
+                                          style="background-color: #202024; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.10);">
+                                        @(string.IsNullOrWhiteSpace(c.PassportNumber) ? "N/A" : c.PassportNumber)
+                                    </span>
+                                </td>
+                                <td class="small text-white-50">@c.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end">
+                                    <span class="badge px-3 py-1 rounded-pill"
+                                          style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);">
+                                        @c.Rol
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<ProfileModel> clientes = new();
+    private string filtro = string.Empty;
+    private bool cargando = true;
+
+    private IEnumerable<ProfileModel> ClientesFiltrados =>
+        string.IsNullOrWhiteSpace(filtro)
+            ? clientes
+            : clientes.Where(c =>
+                $"{c.FirstName} {c.LastName} {c.Email} {c.PassportNumber}"
+                .Contains(filtro, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync() => await CargarDatos();
+
+    private async Task CargarDatos()
+    {
+        cargando = true;
+        clientes = await OperationsRepo.ObtenerClientesAsync();
+        cargando = false;
+    }
+}

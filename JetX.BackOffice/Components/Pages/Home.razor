@@ -15,7 +15,7 @@
             <p class="text-white-50 mb-0 small">Disponibilidad de flota ejecutiva, red de aerovías y estado de reservas</p>
         </div>
         <button class="btn btn-sm px-3 py-2 text-white"
-                style="background-color: #182030; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;"
+                style="background-color: #181b20; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;"
                 @onclick="CargarMetricasAsync">
             <i class="bi bi-arrow-clockwise me-1 text-info"></i> Actualizar
         </button>
@@ -36,13 +36,13 @@
     }
     else
     {
-        <!-- KPI Cards con Estilo HelpDesk -->
+        <!-- KPI Cards en Gris Grafito (#181b20) -->
         <div class="row g-3 mb-4">
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="p-3 rounded-3" style="background-color: #141824; border: 1px solid rgba(255, 255, 255, 0.06);">
+                <div class="p-3 rounded-3" style="background-color: #181b20; border: 1px solid rgba(255, 255, 255, 0.08);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Flota Total</span>
-                        <div class="rounded-2 p-2" style="background-color: rgba(0, 210, 255, 0.1); color: #00d2ff;">
+                        <div class="rounded-2 p-2" style="background-color: #22262e; color: #00d2ff;">
                             <i class="bi bi-airplane-engines fs-5"></i>
                         </div>
                     </div>
@@ -52,10 +52,10 @@
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="p-3 rounded-3" style="background-color: #141824; border: 1px solid rgba(255, 255, 255, 0.06);">
+                <div class="p-3 rounded-3" style="background-color: #181b20; border: 1px solid rgba(255, 255, 255, 0.08);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Disponibles</span>
-                        <div class="rounded-2 p-2" style="background-color: rgba(34, 197, 94, 0.1); color: #22c55e;">
+                        <div class="rounded-2 p-2" style="background-color: #22262e; color: #22c55e;">
                             <i class="bi bi-check-circle-fill fs-5"></i>
                         </div>
                     </div>
@@ -65,10 +65,10 @@
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="p-3 rounded-3" style="background-color: #141824; border: 1px solid rgba(255, 255, 255, 0.06);">
+                <div class="p-3 rounded-3" style="background-color: #181b20; border: 1px solid rgba(255, 255, 255, 0.08);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Mantenimiento</span>
-                        <div class="rounded-2 p-2" style="background-color: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                        <div class="rounded-2 p-2" style="background-color: #22262e; color: #f59e0b;">
                             <i class="bi bi-tools fs-5"></i>
                         </div>
                     </div>
@@ -78,10 +78,10 @@
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="p-3 rounded-3" style="background-color: #141824; border: 1px solid rgba(255, 255, 255, 0.06);">
+                <div class="p-3 rounded-3" style="background-color: #181b20; border: 1px solid rgba(255, 255, 255, 0.08);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-white-50 text-uppercase fw-semibold" style="font-size: 11px;">Red de Aerovías</span>
-                        <div class="rounded-2 p-2" style="background-color: rgba(168, 85, 247, 0.1); color: #c084fc;">
+                        <div class="rounded-2 p-2" style="background-color: #22262e; color: #c084fc;">
                             <i class="bi bi-diagram-3-fill fs-5"></i>
                         </div>
                     </div>
@@ -94,21 +94,23 @@
         <!-- Tabla y Tarjeta de Accesos Directos -->
         <div class="row g-3">
             <div class="col-12 col-lg-8">
-                <div class="p-4 rounded-3" style="background-color: #141824; border: 1px solid rgba(255, 255, 255, 0.06);">
+                <div class="p-4 rounded-3" style="background-color: #181b20; border: 1px solid rgba(255, 255, 255, 0.08);">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h6 class="fw-bold mb-0 text-white">Flota Activa en Servicio</h6>
                         <a href="jets" class="small text-decoration-none" style="color: #00d2ff;">Ver todos &rarr;</a>
                     </div>
-                    
+
                     <div class="table-responsive">
-                        <table class="table table-borderless align-middle mb-0" style="color: #cbd5e1;">
+                        <table class="table table-dark table-borderless align-middle mb-0"
+                               style="--bs-table-bg: transparent; color: #cbd5e1;">
                             <thead>
-                                <tr class="text-white-50 border-bottom" style="border-color: rgba(255,255,255,0.06) !important; font-size: 12px;">
+                                <tr class="text-white-50 border-bottom" style="border-color: rgba(255,255,255,0.08) !important; font-size: 12px;">
                                     <th>MATRÍCULA</th>
                                     <th>MODELO</th>
                                     <th>CAPACIDAD</th>
                                     <th>TARIFA USD</th>
                                     <th>ESTADO</th>
+                                    <th class="text-end">OPERACIONES</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -116,8 +118,8 @@
                                 {
                                     @foreach (var jet in ultimosJets)
                                     {
-                                        <tr class="border-bottom" style="border-color: rgba(255,255,255,0.03) !important;">
-                                            <td class="fw-bold text-white">@jet.Matricula</td>
+                                        <tr class="border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+                                            <td class="fw-bold text-info">@jet.Matricula</td>
                                             <td class="text-white-50">@jet.Modelo</td>
                                             <td>@jet.CapacidadPasajeros pax</td>
                                             <td class="fw-semibold text-white">$@jet.CostoHoraUsd.ToString("N2")/h</td>
@@ -137,6 +139,18 @@
                                                     </span>
                                                 }
                                             </td>
+                                            <td class="text-end">
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="radar" class="btn btn-outline-info" title="Ubicar en Radar 3D">
+                                                        <i class="bi bi-broadcast"></i>
+                                                    </a>
+                                                    <button class="btn btn-outline-warning"
+                                                            title="@(jet.Estado == "Disponible" ? "Enviar a Mantenimiento" : "Marcar Disponible")"
+                                                            @onclick="() => AlternarEstadoJetAsync(jet)">
+                                                        <i class="bi bi-wrench-adjustable"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
                                         </tr>
                                     }
                                 }
@@ -148,28 +162,40 @@
 
             <!-- Accesos a Módulos del Sistema -->
             <div class="col-12 col-lg-4">
-                <div class="p-4 rounded-3 d-flex flex-column gap-3" style="background-color: #141824; border: 1px solid rgba(255, 255, 255, 0.06);">
+                <div class="p-4 rounded-3 d-flex flex-column gap-3" style="background-color: #181b20; border: 1px solid rgba(255, 255, 255, 0.08);">
                     <h6 class="fw-bold mb-1 text-white">Accesos Directos</h6>
-                    
+
                     <a href="radar" class="p-3 rounded-3 text-decoration-none d-flex align-items-center justify-content-between"
-                           style="background-color: #1a2233; border: 1px solid rgba(0, 210, 255, 0.25);">
+                       style="background-color: #20242c; border: 1px solid rgba(255, 255, 255, 0.08);">
                         <div class="d-flex align-items-center gap-3">
                             <i class="bi bi-globe-americas fs-4" style="color: #00d2ff;"></i>
                             <div>
                                 <strong class="d-block text-white" style="font-size: 14px;">Radar 3D en Vivo</strong>
-                                <small class="text-white-50" style="font-size: 12px;">Telemetría ADS-B & WorldWind</small>
+                                <small class="text-white-50" style="font-size: 12px;">Telemetría ADS-B & CesiumJS</small>
                             </div>
                         </div>
                         <i class="bi bi-chevron-right text-white-50"></i>
                     </a>
 
                     <a href="jets" class="p-3 rounded-3 text-decoration-none d-flex align-items-center justify-content-between"
-                           style="background-color: #171c28; border: 1px solid rgba(255, 255, 255, 0.06);">
+                       style="background-color: #20242c; border: 1px solid rgba(255, 255, 255, 0.08);">
                         <div class="d-flex align-items-center gap-3">
                             <i class="bi bi-airplane-engines fs-4 text-warning"></i>
                             <div>
                                 <strong class="d-block text-white" style="font-size: 14px;">Gestión de Flota</strong>
                                 <small class="text-white-50" style="font-size: 12px;">Tarifas, estados y hangares</small>
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-right text-white-50"></i>
+                    </a>
+
+                    <a href="ventas" class="p-3 rounded-3 text-decoration-none d-flex align-items-center justify-content-between"
+                       style="background-color: #20242c; border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-cash-coin fs-4 text-success"></i>
+                            <div>
+                                <strong class="d-block text-white" style="font-size: 14px;">Ventas y Reservas</strong>
+                                <small class="text-white-50" style="font-size: 12px;">Despacho de vuelos de la app</small>
                             </div>
                         </div>
                         <i class="bi bi-chevron-right text-white-50"></i>
@@ -186,7 +212,7 @@
     private int totalJets = 0;
     private int jetsDisponibles = 0;
     private int totalAerovias = 0;
-    private IEnumerable<Jet>? ultimosJets;
+    private List<Jet>? ultimosJets;
 
     protected override async Task OnInitializedAsync()
     {
@@ -205,11 +231,10 @@
 
             await Task.WhenAll(jetsTask, aeroviasTask);
 
-            ultimosJets = await jetsTask;
+            ultimosJets = (await jetsTask)?.ToList();
             var aerovias = await aeroviasTask;
 
-            totalJets = ultimosJets?.Count() ?? 0;
-            jetsDisponibles = ultimosJets?.Count(j => j.Estado == "Disponible") ?? 0;
+            RecalcularContadores();
             totalAerovias = aerovias?.Count() ?? 0;
         }
         catch (Exception ex)
@@ -220,5 +245,17 @@
         {
             cargando = false;
         }
+    }
+
+    private void AlternarEstadoJetAsync(Jet jet)
+    {
+        jet.Estado = jet.Estado == "Disponible" ? "Mantenimiento" : "Disponible";
+        RecalcularContadores();
+    }
+
+    private void RecalcularContadores()
+    {
+        totalJets = ultimosJets?.Count ?? 0;
+        jetsDisponibles = ultimosJets?.Count(j => j.Estado == "Disponible") ?? 0;
     }
 }

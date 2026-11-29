@@ -1,13 +1,13 @@
-﻿<div class="d-flex align-items-center px-4 py-3" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); height: 56px;">
+﻿<div class="d-flex align-items-center px-3 py-2 mb-2" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); height: 50px;">
     <i class="bi bi-airplane-fill me-2 fs-5" style="color: #00d2ff;"></i>
     <span class="fw-bold tracking-wider fs-5 text-white">JET<span style="color: #00d2ff;">X</span></span>
 </div>
 
-<div class="px-3 pt-3">
+<div class="px-2 pt-2">
     <small class="text-uppercase text-white-50 fw-semibold px-2" style="font-size: 10px; letter-spacing: 1px;">Operaciones</small>
 </div>
 
-<nav class="nav nav-pills flex-column p-2 gap-1">
+<nav class="nav nav-pills flex-column p-1 gap-1">
     <NavLink class="nav-link custom-link" href="" Match="NavLinkMatch.All">
         <i class="bi bi-grid-1x2 me-2"></i>
         <span>Dashboard</span>
@@ -22,24 +22,41 @@
     </NavLink>
 </nav>
 
+<div class="px-2 pt-3">
+    <small class="text-uppercase text-white-50 fw-semibold px-2" style="font-size: 10px; letter-spacing: 1px;">Comercial y Clientes</small>
+</div>
+
+<nav class="nav nav-pills flex-column p-1 gap-1">
+    <NavLink class="nav-link custom-link" href="clientes">
+        <i class="bi bi-people me-2"></i>
+        <span>Clientes</span>
+    </NavLink>
+    <NavLink class="nav-link custom-link" href="ventas">
+        <i class="bi bi-cash-coin me-2"></i>
+        <span>Ventas y Reservas</span>
+    </NavLink>
+</nav>
+
 <style>
     .custom-link {
-        color: #94a3b8 !important;
+        color: #9ca3af !important;
         border-radius: 8px;
         padding: 9px 14px;
         font-size: 14px;
         font-weight: 500;
         transition: all 0.15s ease;
+        display: flex;
+        align-items: center;
     }
 
         .custom-link:hover {
-            background-color: rgba(255, 255, 255, 0.04) !important;
-            color: #f1f5f9 !important;
+            background-color: #161618 !important;
+            color: #ffffff !important;
         }
 
         .custom-link.active {
-            background-color: #1e2638 !important;
+            background-color: #1c1c1f !important;
             color: #00d2ff !important;
-            border: 1px solid rgba(0, 210, 255, 0.2) !important;
+            border: 1px solid rgba(0, 210, 255, 0.25) !important;
         }
 </style>
