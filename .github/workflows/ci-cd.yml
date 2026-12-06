@@ -1,0 +1,43 @@
+name: CI/CD - .NET 10 Build, Docker & Render Deploy
+
+on:
+  pull_request:
+    branches: [ "master" ]
+  push:
+    branches: [ "master" ]
+
+jobs:
+  build-and-validate:
+    name: CI - Restore, Build & Docker Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore JetX.sln
+
+      - name: Build solution (Release)
+        run: dotnet build JetX.sln --configuration Release --no-restore
+
+      - name: Validate multi-stage Dockerfile build
+        run: docker build -t jetx-backend:ci-check .
+
+  deploy-production:
+    name: CD - Trigger Render Production Deploy
+    needs: build-and-validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          curl -f -X POST "$RENDER_DEPLOY_HOOK"
