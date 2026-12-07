@@ -21,10 +21,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore JetX.sln
+        run: dotnet restore JetX.slnx
 
       - name: Build solution (Release)
-        run: dotnet build JetX.sln --configuration Release --no-restore
+        run: dotnet build JetX.slnx --configuration Release --no-restore
 
       - name: Validate multi-stage Dockerfile build
         run: docker build -t jetx-backend:ci-check .
