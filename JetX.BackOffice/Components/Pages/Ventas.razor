@@ -19,7 +19,7 @@
         </button>
     </div>
 
-    <!-- Tarjetas Resumen de Ventas en Gris Carbón (#161618) -->
+    <!-- Summary cards in charcoal gray (#161618) -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
             <div class="p-3 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
@@ -61,7 +61,7 @@
         </div>
     </div>
 
-    <!-- Tabla de Operaciones -->
+    <!-- Operations table -->
     <div class="p-4 rounded-3" style="background-color: #161618; border: 1px solid rgba(255, 255, 255, 0.08);">
         @if (cargando)
         {
@@ -106,7 +106,7 @@
                                 </td>
                                 <td class="text-white-50">@(string.IsNullOrWhiteSpace(v.AeronaveModelo) ? "Jet Ejecutivo" : v.AeronaveModelo)</td>
                                 <td class="text-white-50">@v.Pasajeros pax</td>
-                                <td class="small text-white-50">@v.FechaSolicitada.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="small text-white-50">@FormatearHoraElSalvador(v.FechaSolicitada)</td>
                                 <td class="fw-bold text-success">$@((v.MontoTotalUsd ?? 14500m).ToString("N2"))</td>
                                 <td>
                                     <span class="badge px-3 py-1 rounded-pill" style="@ObtenerEstiloEstado(v.Estado)">
@@ -137,6 +137,9 @@
 </div>
 
 @code {
+    // Convert timestamps from UTC to El Salvador time (CST, UTC-6) regardless of server timezone
+    private static readonly TimeZoneInfo ElSalvadorTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/El_Salvador");
+
     private List<FlightRequestModel> ventas = new();
     private Dictionary<Guid, ProfileModel> perfilesPorId = new();
     private bool cargando = true;
@@ -156,6 +159,19 @@
     {
         await OperationsRepo.ActualizarEstadoVentaAsync(id, estado);
         await CargarDatos();
+    }
+
+    private string FormatearHoraElSalvador(DateTime fecha)
+    {
+        var utcDateTime = fecha.Kind switch
+        {
+            DateTimeKind.Utc => fecha,
+            DateTimeKind.Local => fecha.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(fecha, DateTimeKind.Utc)
+        };
+
+        var localTime = TimeZoneInfo.ConvertTimeFromUtc(utcDateTime, ElSalvadorTimeZone);
+        return localTime.ToString("dd/MM/yyyy HH:mm");
     }
 
     private string ObtenerEstiloEstado(string estado) => estado switch
